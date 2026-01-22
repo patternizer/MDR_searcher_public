@@ -1,0 +1,16 @@
+name: MDR Watchdog
+on:
+  schedule: [cron: "0 2 * * *"]   # daily 02:00 UTC
+jobs:
+  check-new-data:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - run: python mdr-searcher-batch-extents.py --queries-file queries.txt --no-html-fetch --sort-duration
+    - run: python mdr-dashboard.py --json latest.json --cluster 8 > report.txt
+    - name: Send email summary
+      uses: dawidd6/action-send-mail@v3
+      with:
+        to: michael.taylor@cefas.gov.uk
+        subject: "MDR New Long-Term Dataset Alert"
+        body: report.txt
